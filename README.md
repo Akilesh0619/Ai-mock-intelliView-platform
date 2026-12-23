@@ -95,6 +95,16 @@ python -m pytest -v
 
 ## Production Deployment
 
+### One-Click / Git-Connected Cloud Hosting (Render or Railway)
+
+The repository includes `render.yaml` (Render Blueprint) and `Procfile` (Railway/PaaS):
+
+1. **Render**: In the Render Dashboard, choose **New + -> Blueprint** (or **Web Service**), connect this GitHub repo, and enter your `GEMINI_API_KEY` when prompted.
+2. **Railway**: Create a new project from this GitHub repo (`Procfile` starts Gunicorn automatically) and set `FLASK_ENV=production`, `SECRET_KEY`, `SESSION_COOKIE_SECURE=true`, `GEMINI_API_KEY`, and `USE_SQLITE=true` (or `DATABASE_URL`).
+3. **Database persistence note**: `USE_SQLITE=true` lets you launch quickly without an external database, but free/ephemeral container filesystems reset on redeploy. For persistent user accounts, interviews, and reports, configure a managed MySQL `DATABASE_URL`.
+
+### Manual Server Deployment
+
 1. Set `FLASK_ENV=production`, `SESSION_COOKIE_SECURE=true` (behind HTTPS), a strong `SECRET_KEY`, and production MySQL + `GEMINI_API_KEY` environment variables.
 2. Serve using Gunicorn (Linux/macOS/containers) or Waitress (Windows):
    ```bash
