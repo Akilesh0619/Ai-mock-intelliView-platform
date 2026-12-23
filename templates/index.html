@@ -1,0 +1,235 @@
+{% extends "base.html" %}
+{% set show_sidebar = false %}
+{% block title %}IntelliView AI – Ace Your Next Interview with AI{% endblock %}
+
+{% block public_content %}
+<nav class="navbar navbar-expand-lg navbar-dark iv-navbar sticky-top py-3">
+  <div class="container">
+    <a class="navbar-brand d-flex align-items-center gap-2 fw-bold" href="{{ url_for('pages.landing_page') }}">
+      <span class="iv-logo-badge">IV</span>
+      <span>IntelliView AI</span>
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#landingNav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="landingNav">
+      <ul class="navbar-nav mx-auto gap-lg-3">
+        <li class="nav-item"><a class="nav-link" href="#features">Features</a></li>
+        <li class="nav-item"><a class="nav-link" href="#how-it-works">How It Works</a></li>
+        <li class="nav-item"><a class="nav-link" href="#roles">Job Roles</a></li>
+        <li class="nav-item"><a class="nav-link" href="#testimonials">Feedback</a></li>
+      </ul>
+      <div class="d-flex gap-2 mt-3 mt-lg-0">
+        {% if current_user %}
+        <a href="{{ url_for('pages.dashboard_page') }}" class="btn btn-iv-primary btn-sm px-3">Go to Dashboard</a>
+        {% else %}
+        <a href="{{ url_for('pages.login_page') }}" class="btn btn-outline-light btn-sm px-3 rounded-3">Sign In</a>
+        <a href="{{ url_for('pages.register_page') }}" class="btn btn-iv-primary btn-sm px-3">Get Started</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</nav>
+
+<section class="iv-hero py-5">
+  <div class="container py-lg-5">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6">
+        <span class="iv-pill bg-primary bg-opacity-25 text-info mb-3">
+          <i class="bi bi-stars"></i> Powered by Google Gemini AI &amp; Web Speech
+        </span>
+        <h1 class="display-4 fw-bold lh-sm mb-3">Ace Your Next Interview with AI</h1>
+        <p class="lead text-light text-opacity-75 mb-4">
+          Practice realistic technical, coding, HR, and behavioral interviews in text or voice mode.
+          Upload your PDF resume for tailored questions, receive structured Gemini AI scoring, and track measurable skill growth over time.
+        </p>
+        <div class="d-flex flex-wrap gap-3">
+          <a href="{{ url_for('pages.interview_setup_page') if current_user else url_for('pages.register_page') }}" class="btn btn-iv-primary btn-lg px-4">
+            <i class="bi bi-play-fill me-1"></i> Start Interview
+          </a>
+          <a href="#features" class="btn btn-outline-light btn-lg px-4 rounded-3">
+            Explore Features
+          </a>
+        </div>
+        <div class="d-flex flex-wrap gap-4 mt-4 pt-2 text-light text-opacity-75 small">
+          <span><i class="bi bi-check2-circle text-info me-1"></i> 10 Target Tech Roles</span>
+          <span><i class="bi bi-check2-circle text-info me-1"></i> Text &amp; Voice Modes</span>
+          <span><i class="bi bi-check2-circle text-info me-1"></i> PDF Resume Questioning</span>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <img src="{{ url_for('static', filename='images/hero-illustration.svg') }}" alt="IntelliView AI Mock Interview Dashboard Preview" class="img-fluid rounded-4 shadow-lg" />
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="features" class="py-5">
+  <div class="container py-4">
+    <div class="text-center mb-5">
+      <span class="iv-pill bg-primary bg-opacity-10 text-primary mb-2">PLATFORM CAPABILITIES</span>
+      <h2 class="fw-bold">Everything You Need to Prepare Smarter</h2>
+      <p class="text-secondary mx-auto" style="max-width: 640px;">
+        Built for students, freshers, and engineers seeking realistic interview practice with transparent, actionable feedback.
+      </p>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-6 col-lg-4">
+        <div class="iv-card iv-card-hover p-4 h-100">
+          <div class="iv-stat-icon bg-primary bg-opacity-10 text-primary mb-3"><i class="bi bi-cpu-fill"></i></div>
+          <h5 class="fw-bold">Role-Aware AI Questions</h5>
+          <p class="text-secondary mb-0">Generate tailored questions across difficulty levels and categories using Google Gemini, backed by a curated local fallback bank.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="iv-card iv-card-hover p-4 h-100">
+          <div class="iv-stat-icon bg-info bg-opacity-10 text-info mb-3"><i class="bi bi-mic-fill"></i></div>
+          <h5 class="fw-bold">Text &amp; Voice Interviews</h5>
+          <p class="text-secondary mb-0">Type structured responses with a live timer or speak naturally using browser SpeechSynthesis and Web Speech recognition with editable transcripts.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="iv-card iv-card-hover p-4 h-100">
+          <div class="iv-stat-icon bg-success bg-opacity-10 text-success mb-3"><i class="bi bi-file-earmark-pdf-fill"></i></div>
+          <h5 class="fw-bold">Resume-Grounded Practice</h5>
+          <p class="text-secondary mb-0">Upload a PDF resume to extract real skills, projects, and experience—then generate questions directly targeting your actual stack.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="iv-card iv-card-hover p-4 h-100">
+          <div class="iv-stat-icon bg-warning bg-opacity-10 text-warning mb-3"><i class="bi bi-clipboard2-check-fill"></i></div>
+          <h5 class="fw-bold">5-Criteria AI Scoring</h5>
+          <p class="text-secondary mb-0">Each response is evaluated on Technical Accuracy, Relevance, Completeness, Clarity, and Problem-Solving with stronger example answers.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="iv-card iv-card-hover p-4 h-100">
+          <div class="iv-stat-icon bg-danger bg-opacity-10 text-danger mb-3"><i class="bi bi-bar-chart-line-fill"></i></div>
+          <h5 class="fw-bold">Skill Gap &amp; Trend Analytics</h5>
+          <p class="text-secondary mb-0">Track average and best scores over time with Chart.js visualizations and evidence-based study recommendations.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="iv-card iv-card-hover p-4 h-100">
+          <div class="iv-stat-icon bg-secondary bg-opacity-10 text-secondary mb-3"><i class="bi bi-shield-lock-fill"></i></div>
+          <h5 class="fw-bold">Private &amp; Secure Workspace</h5>
+          <p class="text-secondary mb-0">Your interview history, resumes, and performance reports remain private to your authenticated account.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="how-it-works" class="py-5 bg-white border-top border-bottom">
+  <div class="container py-4">
+    <div class="text-center mb-5">
+      <span class="iv-pill bg-primary bg-opacity-10 text-primary mb-2">WORKFLOW</span>
+      <h2 class="fw-bold">How IntelliView AI Works</h2>
+    </div>
+    <div class="row g-4 text-center">
+      <div class="col-md-3">
+        <div class="iv-card p-4 h-100">
+          <div class="iv-logo-badge mx-auto mb-3">1</div>
+          <h6 class="fw-bold">Configure or Upload Resume</h6>
+          <p class="text-secondary small mb-0">Select your target role, difficulty, category, and optionally link an analyzed PDF resume.</p>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="iv-card p-4 h-100">
+          <div class="iv-logo-badge mx-auto mb-3">2</div>
+          <h6 class="fw-bold">Attend Mock Interview</h6>
+          <p class="text-secondary small mb-0">Answer one question at a time via Text Mode or Voice Mode with live countdown tracking.</p>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="iv-card p-4 h-100">
+          <div class="iv-logo-badge mx-auto mb-3">3</div>
+          <h6 class="fw-bold">Gemini AI Evaluation</h6>
+          <p class="text-secondary small mb-0">Receive detailed per-question feedback, missing concepts, and stronger answer examples.</p>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="iv-card p-4 h-100">
+          <div class="iv-logo-badge mx-auto mb-3">4</div>
+          <h6 class="fw-bold">Close Skill Gaps</h6>
+          <p class="text-secondary small mb-0">Review Chart.js performance reports and focus your study on verified improvement areas.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="roles" class="py-5">
+  <div class="container py-4">
+    <div class="text-center mb-4">
+      <span class="iv-pill bg-primary bg-opacity-10 text-primary mb-2">SUPPORTED TRACKS</span>
+      <h2 class="fw-bold">Practice Across 10 In-Demand Engineering &amp; Data Roles</h2>
+    </div>
+    <div class="d-flex flex-wrap justify-content-center gap-3">
+      {% for role in roles %}
+      <span class="iv-card px-4 py-3 fw-semibold d-inline-flex align-items-center gap-2">
+        <i class="bi bi-briefcase-fill text-primary"></i> {{ role }}
+      </span>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section id="testimonials" class="py-5 bg-white border-top">
+  <div class="container py-4">
+    <div class="text-center mb-5">
+      <span class="iv-pill bg-warning bg-opacity-10 text-warning mb-2">SAMPLE CANDIDATE FEEDBACK</span>
+      <h2 class="fw-bold">How Learners Use IntelliView AI</h2>
+      <p class="text-secondary small">Illustrative sample scenarios showing common preparation workflows.</p>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="iv-card p-4 h-100">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="badge bg-secondary-subtle text-secondary">Sample Profile</span>
+            <span class="text-warning"><i class="bi bi-star-fill"></i> 5.0</span>
+          </div>
+          <p class="text-secondary">"Uploading my Python &amp; SQL project resume helped me practice explaining indexing and Flask REST security clearly before technical rounds."</p>
+          <div class="fw-bold">Aarav M.</div>
+          <small class="text-secondary">Final-Year CS Student • Python Developer Track</small>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="iv-card p-4 h-100">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="badge bg-secondary-subtle text-secondary">Sample Profile</span>
+            <span class="text-warning"><i class="bi bi-star-fill"></i> 4.9</span>
+          </div>
+          <p class="text-secondary">"The Voice Interview mode forced me to articulate SQL window functions out loud and spot missing edge cases in my explanations."</p>
+          <div class="fw-bold">Priya S.</div>
+          <small class="text-secondary">Fresher Candidate • Data Analyst Track</small>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="iv-card p-4 h-100">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="badge bg-secondary-subtle text-secondary">Sample Profile</span>
+            <span class="text-warning"><i class="bi bi-star-fill"></i> 5.0</span>
+          </div>
+          <p class="text-secondary">"Having side-by-side stronger answer examples for behavioral and system design prompts made weekly review sessions far more structured."</p>
+          <div class="fw-bold">Daniel K.</div>
+          <small class="text-secondary">Junior Engineer • Full Stack Track</small>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="bg-dark text-light py-4">
+  <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center gap-3">
+    <div class="d-flex align-items-center gap-2">
+      <span class="iv-logo-badge">IV</span>
+      <span class="fw-bold">IntelliView AI</span>
+      <span class="text-secondary small ms-2">Smart Mock Interview Platform</span>
+    </div>
+    <div class="text-secondary small">
+      Built with Flask, SQLAlchemy, MySQL, Google Gemini API &amp; Web Speech API.
+    </div>
+  </div>
+</footer>
+{% endblock %}

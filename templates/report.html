@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}Performance Report – IntelliView AI{% endblock %}
+{% block page_heading %}Interview Performance Report{% endblock %}
+
+{% block content %}
+<div id="reportConfig" data-interview-id="{{ interview.id }}"></div>
+<div id="reportAlert" class="d-none"></div>
+
+<div id="reportLoading" class="iv-card p-5 text-center">
+  <div class="spinner-border text-primary mb-3"></div>
+  <div class="fw-semibold">Loading performance report...</div>
+</div>
+
+<div id="reportContent" class="d-none">
+  <!-- Summary Header -->
+  <div class="iv-card p-4 mb-4">
+    <div class="row align-items-center g-4">
+      <div class="col-md-8">
+        <span class="iv-pill bg-primary bg-opacity-10 text-primary mb-2">AI PERFORMANCE REPORT</span>
+        <h3 class="fw-bold mb-1" id="repTitle">{{ interview.job_role }} &bull; {{ interview.interview_type }}</h3>
+        <p class="text-secondary mb-2" id="repSummaryFeedback"></p>
+        <div class="d-flex flex-wrap gap-2 small">
+          <span class="badge bg-secondary-subtle text-secondary">{{ interview.difficulty }}</span>
+          <span class="badge bg-secondary-subtle text-secondary">{{ interview.interview_mode }}</span>
+          <span class="badge bg-secondary-subtle text-secondary" id="repDate"></span>
+        </div>
+      </div>
+      <div class="col-md-4 text-md-end">
+        <div class="d-inline-block text-center p-4 rounded-4 text-white" style="background: var(--iv-gradient); min-width: 180px;">
+          <div class="small text-white text-opacity-75 fw-semibold">OVERALL SCORE</div>
+          <div class="display-4 fw-bold" id="repOverallScore">—</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Charts -->
+  <div class="row g-4 mb-4">
+    <div class="col-lg-6">
+      <div class="iv-card p-4 h-100">
+        <h5 class="fw-bold mb-3">5-Criteria Evaluation Radar</h5>
+        <div style="height: 300px;"><canvas id="criteriaRadarChart"></canvas></div>
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="iv-card p-4 h-100">
+        <h5 class="fw-bold mb-3">Question-by-Question Scores</h5>
+        <div style="height: 300px;"><canvas id="questionBarChart"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Strengths, Weaknesses, Skill Gap -->
+  <div class="row g-4 mb-4">
+    <div class="col-lg-4">
+      <div class="iv-card p-4 h-100">
+        <h5 class="fw-bold text-success mb-3"><i class="bi bi-check-circle-fill me-1"></i> Key Strengths</h5>
+        <ul id="repStrengths" class="small ps-3 mb-0"></ul>
+      </div>
+    </div>
+    <div class="col-lg-4">
+      <div class="iv-card p-4 h-100">
+        <h5 class="fw-bold text-danger mb-3"><i class="bi bi-exclamation-circle-fill me-1"></i> Areas to Improve</h5>
+        <ul id="repWeaknesses" class="small ps-3 mb-0"></ul>
+      </div>
+    </div>
+    <div class="col-lg-4">
+      <div class="iv-card p-4 h-100">
+        <h5 class="fw-bold text-primary mb-3"><i class="bi bi-book-fill me-1"></i> Recommended Topics</h5>
+        <div id="repTopics" class="d-flex flex-wrap gap-2"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Evidence-Based Skill Gap Analysis -->
+  <div class="iv-card p-4 mb-4">
+    <h5 class="fw-bold mb-3">Skill Gap Analysis (Evidence-Based)</h5>
+    <div class="table-responsive">
+      <table class="table align-middle mb-0">
+        <thead>
+          <tr class="text-secondary small">
+            <th>Skill / Topic</th>
+            <th>Assessment</th>
+            <th>Supporting Evidence from This Interview</th>
+          </tr>
+        </thead>
+        <tbody id="repSkillGapBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Question-wise Breakdown -->
+  <div class="iv-card p-4">
+    <h5 class="fw-bold mb-3">Detailed Question-Wise Evaluation</h5>
+    <div id="repQuestionsList" class="d-flex flex-column gap-4"></div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/report.js') }}"></script>
+{% endblock %}

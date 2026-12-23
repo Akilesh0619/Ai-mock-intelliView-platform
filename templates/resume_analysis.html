@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block title %}Resume Analysis – IntelliView AI{% endblock %}
+{% block page_heading %}Resume Analysis Report{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+  <div>
+    <span class="iv-pill bg-success bg-opacity-10 text-success mb-1">EXTRACTED FROM PDF</span>
+    <h4 class="fw-bold mb-0"><i class="bi bi-file-earmark-pdf-fill text-danger me-1"></i> {{ resume.file_name }}</h4>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('pages.resume_upload_page') }}" class="btn btn-iv-outline">Upload Another</a>
+    <a href="{{ url_for('pages.interview_setup_page', resume_id=resume.id) }}" class="btn btn-iv-primary">
+      <i class="bi bi-play-fill me-1"></i> Start Resume-Based Interview
+    </a>
+  </div>
+</div>
+
+{% set analysis = resume.analysis_result or {} %}
+<div class="row g-4 mb-4">
+  <div class="col-lg-8">
+    <div class="iv-card p-4 h-100">
+      <h5 class="fw-bold mb-2">Resume Summary</h5>
+      <p class="text-secondary mb-4">{{ resume.resume_summary }}</p>
+
+      <h6 class="fw-bold mb-2">Extracted Technical Skills ({{ resume.extracted_skills|length }})</h6>
+      <div class="d-flex flex-wrap gap-2 mb-4">
+        {% if resume.extracted_skills %}
+          {% for skill in resume.extracted_skills %}
+          <span class="badge bg-primary-subtle text-primary px-3 py-2 rounded-pill">{{ skill }}</span>
+          {% endfor %}
+        {% else %}
+          <span class="text-secondary small">No explicit technical skill keywords matched.</span>
+        {% endif %}
+      </div>
+
+      <div class="row g-3">
+        <div class="col-md-4">
+          <div class="p-3 rounded-3 border h-100" style="background: var(--iv-surface-alt);">
+            <h6 class="fw-bold"><i class="bi bi-mortarboard-fill text-primary me-1"></i> Education</h6>
+            {% if analysis.education %}
+            <ul class="small text-secondary ps-3 mb-0">
+              {% for item in analysis.education %}<li>{{ item }}</li>{% endfor %}
+            </ul>
+            {% else %}
+            <p class="small text-secondary mb-0">No explicit education section extracted.</p>
+            {% endif %}
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="p-3 rounded-3 border h-100" style="background: var(--iv-surface-alt);">
+            <h6 class="fw-bold"><i class="bi bi-kanban-fill text-info me-1"></i> Projects</h6>
+            {% if analysis.projects %}
+            <ul class="small text-secondary ps-3 mb-0">
+              {% for item in analysis.projects %}<li>{{ item }}</li>{% endfor %}
+            </ul>
+            {% else %}
+            <p class="small text-secondary mb-0">No explicit projects section extracted.</p>
+            {% endif %}
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="p-3 rounded-3 border h-100" style="background: var(--iv-surface-alt);">
+            <h6 class="fw-bold"><i class="bi bi-briefcase-fill text-success me-1"></i> Experience</h6>
+            {% if analysis.experience %}
+            <ul class="small text-secondary ps-3 mb-0">
+              {% for item in analysis.experience %}<li>{{ item }}</li>{% endfor %}
+            </ul>
+            {% else %}
+            <p class="small text-secondary mb-0">No explicit experience section extracted.</p>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="iv-card p-4 h-100">
+      <h5 class="fw-bold mb-3">Role Alignment &amp; Improvements</h5>
+      <div class="mb-3">
+        <div class="small fw-semibold text-secondary mb-2">
+          Missing or Underrepresented Skills ({{ analysis.target_role|default('Target Role') }})
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+          {% if analysis.missing_or_underrepresented_skills %}
+            {% for m in analysis.missing_or_underrepresented_skills %}
+            <span class="badge bg-warning-subtle text-warning px-3 py-2">{{ m }}</span>
+            {% endfor %}
+          {% else %}
+            <span class="badge bg-success-subtle text-success">Strong alignment with core role stack</span>
+          {% endif %}
+        </div>
+      </div>
+
+      <hr />
+      <div class="small fw-semibold text-secondary mb-2">Suggested Resume Improvements</div>
+      {% if analysis.improvements %}
+      <ul class="small text-secondary ps-3 mb-0">
+        {% for imp in analysis.improvements %}<li class="mb-2">{{ imp }}</li>{% endfor %}
+      </ul>
+      {% else %}
+      <p class="small text-secondary mb-0">Your resume structure looks solid.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="iv-card p-4">
+  <a class="fw-bold text-reset d-flex justify-content-between align-items-center" data-bs-toggle="collapse" href="#rawTextCollapse">
+    <span>View Raw Extracted PDF Text</span>
+    <i class="bi bi-chevron-down"></i>
+  </a>
+  <div class="collapse mt-3" id="rawTextCollapse">
+    <pre class="p-3 rounded-3 border small mb-0" style="background: var(--iv-surface-alt); white-space: pre-wrap; max-height: 360px; overflow-y: auto;">{{ resume.extracted_text }}</pre>
+  </div>
+</div>
+{% endblock %}

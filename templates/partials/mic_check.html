@@ -1,0 +1,63 @@
+<div id="micCheckRoot" class="iv-mic-check-box p-3 p-md-4 rounded-4 border" data-mic-context="{{ mic_check_context|default('setup') }}">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div class="d-flex align-items-center gap-2">
+      <div class="iv-stat-icon bg-primary bg-opacity-10 text-primary" style="width: 38px; height: 38px; font-size: 1.05rem;">
+        <i class="bi bi-soundwave"></i>
+      </div>
+      <div>
+        <div class="fw-bold lh-sm">Microphone Check</div>
+        <small class="text-secondary">Verify input device, audio levels, playback, and speech recognition</small>
+      </div>
+    </div>
+    <span id="micCheckBadge" class="badge bg-secondary-subtle text-secondary px-3 py-2">Not Tested</span>
+  </div>
+
+  <div id="micCheckAlert" class="d-none"></div>
+
+  <div class="row g-3 align-items-end mb-3">
+    <div class="col-md-6">
+      <label class="form-label small fw-semibold mb-1" for="micCheckDeviceSelect">Input Microphone</label>
+      <select id="micCheckDeviceSelect" class="form-select form-select-sm">
+        <option value="">Default Browser Microphone</option>
+      </select>
+    </div>
+    <div class="col-md-6 d-flex flex-wrap gap-2 justify-content-md-end">
+      <button id="micCheckStartBtn" type="button" class="btn btn-iv-primary btn-sm">
+        <i class="bi bi-mic-fill me-1"></i> Start Mic Check
+      </button>
+      <button id="micCheckRecordBtn" type="button" class="btn btn-iv-outline btn-sm">
+        <i class="bi bi-record-circle me-1"></i> Record 4s Sample
+      </button>
+      <button id="micCheckPlayBtn" type="button" class="btn btn-iv-outline btn-sm d-none">
+        <i class="bi bi-play-fill me-1"></i> Play Sample
+      </button>
+    </div>
+  </div>
+
+  <!-- Live Audio Level Meter -->
+  <div class="mb-3">
+    <div class="d-flex justify-content-between align-items-center small mb-1">
+      <span class="fw-semibold text-secondary">Live Input Level</span>
+      <span class="text-secondary">
+        <span id="micCheckLevelText">0%</span>
+        <span class="mx-1">&bull;</span>
+        Peak: <span id="micCheckPeakText">0%</span>
+      </span>
+    </div>
+    <div class="iv-mic-meter" role="progressbar" aria-label="Microphone input level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="micCheckMeterBar">
+      <div id="micCheckMeterFill" class="iv-mic-meter-fill" style="width: 0%;"></div>
+    </div>
+  </div>
+
+  <!-- Live Speech-to-Text Preview & Status -->
+  <div id="micCheckFeedback" class="small text-secondary mb-2">
+    Click <strong>Start Mic Check</strong> and speak a short sentence to verify your microphone.
+  </div>
+
+  <div id="micCheckTranscriptWrap" class="iv-mic-transcript-preview small d-none">
+    <span class="fw-semibold text-primary me-1"><i class="bi bi-chat-quote-fill me-1"></i>Live Transcript:</span>
+    <span id="micCheckTranscriptText" class="text-secondary">Listening for speech...</span>
+  </div>
+
+  <audio id="micCheckPlaybackAudio" class="w-100 mt-3 d-none" controls></audio>
+</div>

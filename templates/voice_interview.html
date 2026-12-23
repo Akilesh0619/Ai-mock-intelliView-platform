@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% block title %}Voice Interview – IntelliView AI{% endblock %}
+{% block page_heading %}Voice-Based Mock Interview{% endblock %}
+
+{% block content %}
+<div id="voiceConfig"
+     data-interview-id="{{ interview.id }}"
+     data-auto-read="{{ 'true' if user_settings.voice_auto_read else 'false' }}"
+     data-voice-rate="{{ user_settings.voice_rate|default(1.0) }}">
+</div>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+  <div>
+    <h4 class="fw-bold mb-1">{{ interview.job_role }} &bull; {{ interview.interview_type }}</h4>
+    <div class="d-flex flex-wrap gap-2 small">
+      <span class="badge bg-primary-subtle text-primary">{{ interview.difficulty }}</span>
+      <span class="badge bg-info-subtle text-info">Voice Mode</span>
+      <span id="voiceSourceBadge" class="badge bg-secondary-subtle text-secondary">Preparing...</span>
+    </div>
+  </div>
+  <button id="voiceExitBtn" type="button" class="btn btn-outline-danger btn-sm rounded-3">
+    <i class="bi bi-box-arrow-left me-1"></i> Exit Interview
+  </button>
+</div>
+
+<div id="voiceCompatAlert" class="alert alert-warning d-none"></div>
+<div id="voiceAlert" class="d-none"></div>
+
+<div class="alert alert-info small d-flex align-items-center gap-2">
+  <i class="bi bi-info-circle-fill"></i>
+  <span>Speech is converted to editable text for answer content evaluation. IntelliView AI evaluates your transcript only and does not claim to detect emotion, personality, or honesty from audio.</span>
+</div>
+
+<!-- Progress -->
+<div class="iv-card p-3 mb-4">
+  <div class="d-flex justify-content-between align-items-center small fw-semibold mb-2">
+    <span id="voiceProgressLabel">Loading interview...</span>
+    <span id="voiceProgressPercent">0%</span>
+  </div>
+  <div class="progress" style="height: 10px; border-radius: 999px;">
+    <div id="voiceProgressBar" class="progress-bar" style="width: 0%; background: var(--iv-gradient);"></div>
+  </div>
+</div>
+
+<!-- Loading -->
+<div id="voiceLoadingCard" class="iv-card p-5 text-center">
+  <div class="spinner-border text-primary mb-3" role="status"></div>
+  <h5 class="fw-bold">Preparing Voice Interview Session...</h5>
+</div>
+
+<!-- Workspace -->
+<div id="voiceWorkspace" class="iv-card p-4 p-md-5 d-none">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <span class="iv-pill bg-primary bg-opacity-10 text-primary" id="voiceQuestionPill">Question 1</span>
+    <div class="d-flex gap-2">
+      <button id="readAloudBtn" type="button" class="btn btn-iv-outline btn-sm">
+        <i class="bi bi-volume-up-fill me-1"></i> Read Question Aloud
+      </button>
+      <button id="stopSpeechBtn" type="button" class="btn btn-iv-outline btn-sm">
+        <i class="bi bi-volume-mute-fill me-1"></i> Stop Audio
+      </button>
+    </div>
+  </div>
+
+  <h4 id="voiceQuestionText" class="fw-bold lh-base mb-4"></h4>
+
+  <!-- Microphone Control Panel -->
+  <div class="p-3 rounded-3 border mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3" style="background: var(--iv-surface-alt);">
+    <div class="d-flex align-items-center gap-3">
+      <button id="toggleMicBtn" type="button" class="btn btn-iv-primary">
+        <i class="bi bi-mic-fill me-1"></i> Start Speaking
+      </button>
+      <div id="recordingStatus" class="d-flex align-items-center gap-2 small fw-semibold text-secondary">
+        <span id="micDot" class="d-none iv-mic-pulse"></span>
+        <span id="micStatusText">Microphone idle</span>
+      </div>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+      <button id="toggleMicCheckBtn" type="button" class="btn btn-sm btn-iv-outline" aria-expanded="false" aria-controls="voiceMicCheckCollapse">
+        <i class="bi bi-soundwave me-1"></i> Mic Check
+      </button>
+      <button id="clearTranscriptBtn" type="button" class="btn btn-sm btn-outline-secondary rounded-3">
+        Clear Transcript
+      </button>
+    </div>
+  </div>
+
+  <div id="voiceMicCheckCollapse" class="mb-4 d-none">
+    {% set mic_check_context = "voice" %}
+    {% include "partials/mic_check.html" %}
+  </div>
+
+  <div class="mb-3">
+    <label for="voiceTranscriptBox" class="form-label fw-semibold">Recognized Transcript (Editable / Manual Fallback)</label>
+    <textarea id="voiceTranscriptBox" class="form-control" rows="6" placeholder="Speak using your microphone above or type/edit your response manually here..."></textarea>
+  </div>
+
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-3 border-top">
+    <button id="voiceSubmitBtn" type="button" class="btn btn-iv-primary px-4">
+      <i class="bi bi-check2-circle me-1"></i> Submit Answer
+    </button>
+    <button id="voiceNextBtn" type="button" class="btn btn-iv-outline px-4" disabled>
+      Next Question <i class="bi bi-arrow-right ms-1"></i>
+    </button>
+  </div>
+</div>
+
+<!-- Exit Confirmation Modal -->
+<div class="modal fade" id="voiceExitModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content" style="background: var(--iv-surface); color: var(--iv-text);">
+      <div class="modal-header border-0">
+        <h5 class="modal-title fw-bold">Exit Voice Interview?</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body text-secondary">
+        Your submitted answers are saved. Exit to the dashboard?
+      </div>
+      <div class="modal-footer border-0">
+        <button type="button" class="btn btn-iv-outline" data-bs-dismiss="modal">Continue Interview</button>
+        <button type="button" id="voiceConfirmExitBtn" class="btn btn-danger rounded-3">Yes, Exit</button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/mic_check.js') }}"></script>
+<script src="{{ url_for('static', filename='js/voice_interview.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+{% block title %}Dashboard – IntelliView AI{% endblock %}
+{% block page_heading %}Dashboard{% endblock %}
+
+{% block content %}
+<div id="dashboardAlert" class="d-none"></div>
+
+<!-- Welcome Banner -->
+<div class="iv-card p-4 mb-4 text-white" style="background: var(--iv-gradient);">
+  <div class="row align-items-center g-3">
+    <div class="col-lg-8">
+      <h3 class="fw-bold mb-1">Welcome back, <span id="dashUserName">{{ current_user.full_name }}</span>!</h3>
+      <p class="mb-0 text-white text-opacity-75">
+        Target Track: <strong>{{ current_user.preferred_role }}</strong> &bull; {{ current_user.experience_level }}
+      </p>
+    </div>
+    <div class="col-lg-4 d-flex flex-wrap gap-2 justify-content-lg-end">
+      <a href="{{ url_for('pages.interview_setup_page') }}" class="btn btn-light fw-semibold text-primary rounded-3">
+        <i class="bi bi-play-fill me-1"></i> Quick Start Interview
+      </a>
+      <a href="{{ url_for('pages.resume_upload_page') }}" class="btn btn-outline-light fw-semibold rounded-3">
+        <i class="bi bi-file-earmark-arrow-up me-1"></i> Upload Resume
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- Stats Cards -->
+<div class="row g-4 mb-4">
+  <div class="col-sm-6 col-xl-3">
+    <div class="iv-card p-4 h-100">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <div class="text-secondary small fw-semibold">Total Interviews</div>
+          <div class="fs-2 fw-bold mt-1" id="statTotalInterviews">—</div>
+        </div>
+        <div class="iv-stat-icon bg-primary bg-opacity-10 text-primary"><i class="bi bi-collection-play-fill"></i></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="iv-card p-4 h-100">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <div class="text-secondary small fw-semibold">Evaluated Sessions</div>
+          <div class="fs-2 fw-bold mt-1" id="statEvaluatedCount">—</div>
+        </div>
+        <div class="iv-stat-icon bg-info bg-opacity-10 text-info"><i class="bi bi-check2-all"></i></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="iv-card p-4 h-100">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <div class="text-secondary small fw-semibold">Average Score</div>
+          <div class="fs-2 fw-bold mt-1" id="statAvgScore">—</div>
+        </div>
+        <div class="iv-stat-icon bg-warning bg-opacity-10 text-warning"><i class="bi bi-graph-up-arrow"></i></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="iv-card p-4 h-100">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <div class="text-secondary small fw-semibold">Best Score</div>
+          <div class="fs-2 fw-bold mt-1" id="statBestScore">—</div>
+        </div>
+        <div class="iv-stat-icon bg-success bg-opacity-10 text-success"><i class="bi bi-trophy-fill"></i></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Empty State for New Users -->
+<div id="dashEmptyState" class="iv-card p-5 text-center mb-4 d-none">
+  <div class="iv-stat-icon bg-primary bg-opacity-10 text-primary mx-auto mb-3" style="width:64px;height:64px;font-size:1.8rem;">
+    <i class="bi bi-rocket-takeoff-fill"></i>
+  </div>
+  <h4 class="fw-bold mb-2">Ready for your first AI Mock Interview?</h4>
+  <p class="text-secondary mx-auto mb-4" style="max-width: 540px;">
+    You haven't completed any mock interviews yet. Upload your PDF resume for personalized questioning or jump straight into a 5-question practice round.
+  </p>
+  <div class="d-flex justify-content-center flex-wrap gap-3">
+    <a href="{{ url_for('pages.interview_setup_page') }}" class="btn btn-iv-primary">Start First Interview</a>
+    <a href="{{ url_for('pages.resume_upload_page') }}" class="btn btn-iv-outline">Analyze My Resume</a>
+  </div>
+</div>
+
+<!-- Charts & Recommendations -->
+<div id="dashMainGrid" class="row g-4 mb-4">
+  <div class="col-lg-8">
+    <div class="iv-card p-4 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-bold mb-0">Performance Score Trend</h5>
+        <span class="badge bg-primary-subtle text-primary">Evaluated Sessions</span>
+      </div>
+      <div id="trendEmptyMsg" class="text-center text-secondary py-5 d-none">
+        Complete and evaluate an interview to see your score progression chart here.
+      </div>
+      <div style="height: 290px;">
+        <canvas id="scoreTrendChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="iv-card p-4 h-100">
+      <h5 class="fw-bold mb-3">Recommended Skills to Improve</h5>
+      <div id="recommendedSkillsList" class="d-flex flex-column gap-3">
+        <div class="text-secondary small">Loading insights...</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Recent History -->
+<div class="iv-card p-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h5 class="fw-bold mb-0">Recent Interview History</h5>
+    <a href="{{ url_for('pages.history_page') }}" class="btn btn-iv-outline btn-sm">View All</a>
+  </div>
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead>
+        <tr class="text-secondary small">
+          <th>Date</th>
+          <th>Job Role</th>
+          <th>Category</th>
+          <th>Difficulty</th>
+          <th>Mode</th>
+          <th>Score</th>
+          <th class="text-end">Action</th>
+        </tr>
+      </thead>
+      <tbody id="recentHistoryBody">
+        <tr><td colspan="7" class="text-center text-secondary py-4">Loading recent sessions...</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

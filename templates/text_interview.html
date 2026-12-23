@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}Text Interview – IntelliView AI{% endblock %}
+{% block page_heading %}Text-Based Mock Interview{% endblock %}
+
+{% block content %}
+<div id="interviewConfig"
+     data-interview-id="{{ interview.id }}"
+     data-timer-seconds="{{ user_settings.timer_seconds_per_question|default(120) }}">
+</div>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+  <div>
+    <h4 class="fw-bold mb-1">{{ interview.job_role }} &bull; {{ interview.interview_type }}</h4>
+    <div class="d-flex flex-wrap gap-2 small text-secondary">
+      <span class="badge bg-primary-subtle text-primary">{{ interview.difficulty }}</span>
+      <span class="badge bg-secondary-subtle text-secondary">{{ interview.total_questions }} Questions</span>
+      <span id="questionSourceBadge" class="badge bg-info-subtle text-info">Preparing...</span>
+    </div>
+  </div>
+  <div class="d-flex align-items-center gap-3">
+    <div id="timerDisplay" class="iv-timer-badge">
+      <i class="bi bi-stopwatch me-1"></i> <span id="timerText">02:00</span>
+    </div>
+    <button id="exitInterviewBtn" type="button" class="btn btn-outline-danger btn-sm rounded-3">
+      <i class="bi bi-box-arrow-left me-1"></i> Exit Interview
+    </button>
+  </div>
+</div>
+
+<div id="interviewAlert" class="d-none"></div>
+<div id="fallbackBanner" class="alert alert-warning d-none d-flex flex-wrap justify-content-between align-items-center gap-2">
+  <span id="fallbackBannerText"></span>
+  <button id="retryAiQuestionsBtn" type="button" class="btn btn-sm btn-warning fw-semibold">
+    <i class="bi bi-arrow-clockwise me-1"></i> Retry Gemini AI
+  </button>
+</div>
+
+<!-- Progress -->
+<div class="iv-card p-3 mb-4">
+  <div class="d-flex justify-content-between align-items-center small fw-semibold mb-2">
+    <span id="progressLabel">Loading interview...</span>
+    <span id="progressPercent">0%</span>
+  </div>
+  <div class="progress" style="height: 10px; border-radius: 999px;">
+    <div id="progressBar" class="progress-bar" style="width: 0%; background: var(--iv-gradient);"></div>
+  </div>
+</div>
+
+<!-- Loading State -->
+<div id="questionLoadingCard" class="iv-card p-5 text-center">
+  <div class="spinner-border text-primary mb-3" role="status"></div>
+  <h5 class="fw-bold">Generating Tailored Interview Questions...</h5>
+  <p class="text-secondary mb-0">Connecting to IntelliView AI question engine.</p>
+</div>
+
+<!-- Active Question Card -->
+<div id="questionWorkspace" class="iv-card p-4 p-md-5 d-none">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <span class="iv-pill bg-primary bg-opacity-10 text-primary" id="questionNumberPill">Question 1</span>
+    <span class="badge bg-secondary-subtle text-secondary" id="questionTopicTag">Topic</span>
+  </div>
+
+  <h4 id="questionText" class="fw-bold lh-base mb-4"></h4>
+
+  <div class="mb-3">
+    <label for="answerTextarea" class="form-label fw-semibold">Your Answer</label>
+    <textarea id="answerTextarea" class="form-control" rows="7" placeholder="Structure your answer clearly with concrete technical details, tradeoffs, or STAR examples..."></textarea>
+    <div class="d-flex justify-content-between mt-2 small text-secondary">
+      <span id="answerStatusNote">Not yet submitted</span>
+      <span id="charCount">0 characters</span>
+    </div>
+  </div>
+
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-3 border-top">
+    <button id="submitAnswerBtn" type="button" class="btn btn-iv-primary px-4">
+      <i class="bi bi-check2-circle me-1"></i> Submit Answer
+    </button>
+    <button id="nextQuestionBtn" type="button" class="btn btn-iv-outline px-4" disabled>
+      Next Question <i class="bi bi-arrow-right ms-1"></i>
+    </button>
+  </div>
+</div>
+
+<!-- Exit Confirmation Modal -->
+<div class="modal fade" id="exitConfirmModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content" style="background: var(--iv-surface); color: var(--iv-text);">
+      <div class="modal-header border-0">
+        <h5 class="modal-title fw-bold">Exit Mock Interview?</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body text-secondary">
+        Your submitted answers are already saved. Are you sure you want to leave this interview session now?
+      </div>
+      <div class="modal-footer border-0">
+        <button type="button" class="btn btn-iv-outline" data-bs-dismiss="modal">Stay in Interview</button>
+        <button type="button" id="confirmExitBtn" class="btn btn-danger rounded-3">Yes, Exit to Dashboard</button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/text_interview.js') }}"></script>
+{% endblock %}

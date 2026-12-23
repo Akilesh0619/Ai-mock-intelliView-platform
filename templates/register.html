@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% set show_sidebar = false %}
+{% block title %}Create Account – IntelliView AI{% endblock %}
+
+{% block public_content %}
+<div class="min-vh-100 d-flex align-items-center justify-content-center p-3" style="background: radial-gradient(circle at top right, rgba(79,70,229,0.12), transparent 45%), var(--iv-bg);">
+  <div class="iv-card p-4 p-md-5" style="max-width: 470px; width: 100%;">
+    <div class="text-center mb-4">
+      <a href="{{ url_for('pages.landing_page') }}" class="d-inline-flex align-items-center gap-2 mb-3 text-reset">
+        <span class="iv-logo-badge">IV</span>
+        <span class="fw-bold fs-5">IntelliView AI</span>
+      </a>
+      <h3 class="fw-bold mb-1">Create your account</h3>
+      <p class="text-secondary small mb-0">Start practicing smarter interviews in minutes.</p>
+    </div>
+
+    <div id="registerAlert" class="d-none"></div>
+
+    <form id="registerForm" novalidate>
+      <div class="mb-3">
+        <label class="form-label fw-semibold small" for="regFullName">Full Name</label>
+        <input type="text" class="form-control" id="regFullName" required minlength="2" maxlength="120" placeholder="Jane Doe" />
+      </div>
+      <div class="mb-3">
+        <label class="form-label fw-semibold small" for="regEmail">Email Address</label>
+        <input type="email" class="form-control" id="regEmail" required placeholder="jane@example.com" />
+      </div>
+      <div class="mb-3">
+        <label class="form-label fw-semibold small" for="regPassword">Password</label>
+        <input type="password" class="form-control" id="regPassword" required minlength="8" placeholder="Min. 8 chars with letters &amp; numbers" />
+      </div>
+      <div class="mb-4">
+        <label class="form-label fw-semibold small" for="regConfirmPassword">Confirm Password</label>
+        <input type="password" class="form-control" id="regConfirmPassword" required minlength="8" placeholder="Re-enter your password" />
+      </div>
+      <button type="submit" id="registerBtn" class="btn btn-iv-primary w-100 py-2">
+        Create Account
+      </button>
+    </form>
+
+    <div class="text-center mt-4 small text-secondary">
+      Already have an account? <a href="{{ url_for('pages.login_page') }}" class="fw-semibold text-primary">Sign In</a>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/auth.js') }}"></script>
+{% endblock %}

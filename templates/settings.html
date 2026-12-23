@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}Settings – IntelliView AI{% endblock %}
+{% block page_heading %}Platform Settings{% endblock %}
+
+{% block content %}
+{% set s = current_user.get_settings() %}
+<div class="row g-4 justify-content-center">
+  <div class="col-lg-7">
+    <div class="iv-card p-4 mb-4">
+      <h5 class="fw-bold mb-1">Interview &amp; Interface Preferences</h5>
+      <p class="text-secondary small mb-4">Customize your default interview configuration, timer, voice playback, and UI theme.</p>
+
+      <div id="settingsAlert" class="d-none"></div>
+
+      <form id="settingsForm" novalidate>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label fw-semibold small" for="setTheme">Theme</label>
+            <select class="form-select" id="setTheme">
+              <option value="light" {% if s.theme == 'light' %}selected{% endif %}>Clean Light Mode</option>
+              <option value="dark" {% if s.theme == 'dark' %}selected{% endif %}>Dark Navy Mode</option>
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold small" for="setDifficulty">Default Difficulty</label>
+            <select class="form-select" id="setDifficulty">
+              {% for d in difficulties %}
+              <option value="{{ d }}" {% if d == s.default_difficulty %}selected{% endif %}>{{ d }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold small" for="setQuestionCount">Default Question Count</label>
+            <select class="form-select" id="setQuestionCount">
+              {% for c in question_counts %}
+              <option value="{{ c }}" {% if c == s.default_question_count %}selected{% endif %}>{{ c }} Questions</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold small" for="setTimerSeconds">Timer per Question (seconds)</label>
+            <input type="number" class="form-control" id="setTimerSeconds" min="60" max="600" value="{{ s.timer_seconds_per_question }}" />
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold small" for="setVoiceRate">Voice Playback Speed (0.7x – 1.5x)</label>
+            <input type="number" step="0.1" min="0.7" max="1.5" class="form-control" id="setVoiceRate" value="{{ s.voice_rate }}" />
+          </div>
+          <div class="col-md-6 d-flex align-items-end">
+            <div class="form-check form-switch mb-2">
+              <input class="form-check-input" type="checkbox" id="setVoiceAutoRead" {% if s.voice_auto_read %}checked{% endif %} />
+              <label class="form-check-label fw-semibold small" for="setVoiceAutoRead">Auto-read questions in Voice Mode</label>
+            </div>
+          </div>
+        </div>
+        <div class="d-flex justify-content-end mt-4">
+          <button type="submit" id="saveSettingsBtn" class="btn btn-iv-primary px-4">Save Preferences</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="iv-card p-4">
+      <h5 class="fw-bold mb-1">Voice &amp; Microphone Diagnostics</h5>
+      <p class="text-secondary small mb-3">Test your microphone input levels, sample playback, and speech-to-text before joining a Voice Interview.</p>
+      {% set mic_check_context = "settings" %}
+      {% include "partials/mic_check.html" %}
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="iv-card p-4">
+      <h5 class="fw-bold mb-1">Change Password</h5>
+      <p class="text-secondary small mb-4">Keep your IntelliView AI account secure.</p>
+
+      <div id="passwordAlert" class="d-none"></div>
+
+      <form id="changePasswordForm" novalidate>
+        <div class="mb-3">
+          <label class="form-label fw-semibold small" for="curPass">Current Password</label>
+          <input type="password" class="form-control" id="curPass" required />
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold small" for="newPass">New Password</label>
+          <input type="password" class="form-control" id="newPass" required minlength="8" />
+        </div>
+        <div class="mb-4">
+          <label class="form-label fw-semibold small" for="confirmNewPass">Confirm New Password</label>
+          <input type="password" class="form-control" id="confirmNewPass" required minlength="8" />
+        </div>
+        <button type="submit" id="changePasswordBtn" class="btn btn-iv-outline w-100">Update Password</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/mic_check.js') }}"></script>
+<script src="{{ url_for('static', filename='js/profile.js') }}"></script>
+{% endblock %}

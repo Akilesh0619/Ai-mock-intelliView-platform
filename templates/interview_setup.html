@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block title %}Interview Setup – IntelliView AI{% endblock %}
+{% block page_heading %}Configure Mock Interview{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-9">
+    <div class="iv-card p-4 p-md-5">
+      <div class="mb-4">
+        <span class="iv-pill bg-primary bg-opacity-10 text-primary mb-2">INTERVIEW STUDIO</span>
+        <h3 class="fw-bold mb-1">Customize Your Mock Interview</h3>
+        <p class="text-secondary mb-0">Choose your target role, category, difficulty, mode, and optional resume context.</p>
+      </div>
+
+      <div id="setupAlert" class="d-none"></div>
+
+      <form id="interviewSetupForm" novalidate>
+        <div class="row g-4">
+          <div class="col-md-6">
+            <label class="form-label fw-semibold" for="setupRole">Job Role</label>
+            <select id="setupRole" class="form-select" required>
+              {% for role in roles %}
+              <option value="{{ role }}" {% if role == current_user.preferred_role %}selected{% endif %}>{{ role }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label fw-semibold" for="setupCategory">Interview Category</label>
+            <select id="setupCategory" class="form-select" required>
+              {% for cat in categories %}
+              <option value="{{ cat }}">{{ cat }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label fw-semibold" for="setupDifficulty">Difficulty Level</label>
+            <select id="setupDifficulty" class="form-select" required>
+              {% for diff in difficulties %}
+              <option value="{{ diff }}" {% if diff == user_settings.default_difficulty %}selected{% endif %}>{{ diff }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label fw-semibold" for="setupCount">Number of Questions</label>
+            <select id="setupCount" class="form-select" required>
+              {% for cnt in question_counts %}
+              <option value="{{ cnt }}" {% if cnt == user_settings.default_question_count %}selected{% endif %}>{{ cnt }} Questions</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="col-12">
+            <label class="form-label fw-semibold">Interview Mode</label>
+            <div class="row g-3">
+              {% for mode in modes %}
+              <div class="col-md-6">
+                <label class="iv-card p-3 d-flex align-items-start gap-3 cursor-pointer w-100" style="cursor:pointer;">
+                  <input class="form-check-input mt-1" type="radio" name="interviewMode" value="{{ mode }}" {% if loop.first %}checked{% endif %} />
+                  <div>
+                    <div class="fw-bold">
+                      <i class="bi {% if 'Voice' in mode %}bi-mic-fill text-primary{% else %}bi-keyboard-fill text-info{% endif %} me-1"></i>
+                      {{ mode }}
+                    </div>
+                    <small class="text-secondary">
+                      {% if 'Voice' in mode %}
+                        Questions read aloud via SpeechSynthesis + microphone speech-to-text with editable transcript.
+                      {% else %}
+                        Focused timed text editor with live countdown and progress tracking.
+                      {% endif %}
+                    </small>
+                  </div>
+                </label>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+
+          <div id="setupMicCheckPanel" class="col-12 d-none">
+            {% set mic_check_context = "setup" %}
+            {% include "partials/mic_check.html" %}
+          </div>
+
+          <div class="col-12">
+            <label class="form-label fw-semibold" for="setupResume">Link Uploaded Resume (Optional)</label>
+            <select id="setupResume" class="form-select">
+              <option value="">No resume — generate role-based questions only</option>
+              {% for r in resumes %}
+              <option value="{{ r.id }}" {% if request.args.get('resume_id')|string == r.id|string %}selected{% endif %}>
+                {{ r.file_name }} ({{ r.extracted_skills[:4]|join(', ') if r.extracted_skills else 'PDF Resume' }})
+              </option>
+              {% endfor %}
+            </select>
+            <div class="form-text">
+              Need to upload a new PDF resume first? <a href="{{ url_for('pages.resume_upload_page') }}" class="text-primary fw-semibold">Upload &amp; Analyze Resume</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+          <a href="{{ url_for('pages.dashboard_page') }}" class="btn btn-iv-outline">Cancel</a>
+          <button type="submit" id="startInterviewBtn" class="btn btn-iv-primary px-4">
+            <i class="bi bi-stars me-1"></i> Generate Questions &amp; Start
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/mic_check.js') }}"></script>
+<script src="{{ url_for('static', filename='js/interview_setup.js') }}"></script>
+{% endblock %}

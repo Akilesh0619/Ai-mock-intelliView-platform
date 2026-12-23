@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Profile – IntelliView AI{% endblock %}
+{% block page_heading %}User Profile{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="iv-card p-4 p-md-5">
+      <div class="d-flex align-items-center gap-3 mb-4 pb-3 border-bottom">
+        <div class="iv-logo-badge" style="width:56px;height:56px;font-size:1.35rem;">
+          {{ current_user.full_name[0]|upper }}
+        </div>
+        <div>
+          <h4 class="fw-bold mb-0">{{ current_user.full_name }}</h4>
+          <div class="text-secondary small">{{ current_user.email }}</div>
+        </div>
+      </div>
+
+      <div id="profileAlert" class="d-none"></div>
+
+      <form id="profileForm" novalidate>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label fw-semibold small" for="profFullName">Full Name</label>
+            <input type="text" class="form-control" id="profFullName" value="{{ current_user.full_name }}" required />
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold small" for="profEmail">Email Address</label>
+            <input type="email" class="form-control" id="profEmail" value="{{ current_user.email }}" disabled />
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold small" for="profRole">Preferred Job Role</label>
+            <select class="form-select" id="profRole">
+              {% for role in roles %}
+              <option value="{{ role }}" {% if role == current_user.preferred_role %}selected{% endif %}>{{ role }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold small" for="profExp">Experience Level</label>
+            <select class="form-select" id="profExp">
+              {% for exp in experience_levels %}
+              <option value="{{ exp }}" {% if exp == current_user.experience_level %}selected{% endif %}>{{ exp }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-12">
+            <label class="form-label fw-semibold small" for="profBio">Career Summary / Bio</label>
+            <textarea class="form-control" id="profBio" rows="4" placeholder="Briefly describe your academic background, target roles, or focus areas...">{{ current_user.bio or '' }}</textarea>
+          </div>
+        </div>
+        <div class="d-flex justify-content-end mt-4">
+          <button type="submit" id="saveProfileBtn" class="btn btn-iv-primary px-4">Save Profile</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/profile.js') }}"></script>
+{% endblock %}

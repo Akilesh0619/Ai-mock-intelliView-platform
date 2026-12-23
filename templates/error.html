@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% set show_sidebar = false %}
+{% block title %}{{ code }} – {{ title }} | IntelliView AI{% endblock %}
+
+{% block public_content %}
+<div class="min-vh-100 d-flex align-items-center justify-content-center p-4">
+  <div class="iv-card p-5 text-center" style="max-width: 520px; width: 100%;">
+    <div class="display-3 fw-bold iv-gradient-text mb-2">{{ code }}</div>
+    <h3 class="fw-bold mb-2">{{ title }}</h3>
+    <p class="text-secondary mb-4">{{ message }}</p>
+    <div class="d-flex justify-content-center gap-2">
+      {% if current_user %}
+      <a href="{{ url_for('pages.dashboard_page') }}" class="btn btn-iv-primary">Back to Dashboard</a>
+      {% else %}
+      <a href="{{ url_for('pages.landing_page') }}" class="btn btn-iv-primary">Back to Home</a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

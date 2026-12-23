@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}AI Evaluation – IntelliView AI{% endblock %}
+{% block page_heading %}AI Answer Evaluation{% endblock %}
+
+{% block content %}
+<div id="evalConfig" data-interview-id="{{ interview.id }}"></div>
+
+<div class="row justify-content-center py-4">
+  <div class="col-lg-7">
+    <div class="iv-card p-5 text-center">
+      <div id="evalLoadingState">
+        <div class="spinner-border text-primary mb-4" style="width: 3.2rem; height: 3.2rem;" role="status"></div>
+        <h3 class="fw-bold mb-2">Evaluating Your Interview with Gemini AI</h3>
+        <p class="text-secondary mb-4">
+          Scoring every response on Technical Accuracy, Relevance, Completeness, Clarity, and Problem-Solving for <strong>{{ interview.job_role }}</strong>...
+        </p>
+        <div class="d-flex justify-content-center gap-2 flex-wrap small text-secondary">
+          <span class="badge bg-primary-subtle text-primary px-3 py-2">Comparing against questions</span>
+          <span class="badge bg-primary-subtle text-primary px-3 py-2">Identifying missing concepts</span>
+          <span class="badge bg-primary-subtle text-primary px-3 py-2">Building skill gap report</span>
+        </div>
+      </div>
+
+      <div id="evalErrorState" class="d-none">
+        <div class="iv-stat-icon bg-danger bg-opacity-10 text-danger mx-auto mb-3" style="width:64px;height:64px;font-size:1.8rem;">
+          <i class="bi bi-exclamation-triangle-fill"></i>
+        </div>
+        <h4 class="fw-bold mb-2">AI Evaluation Could Not Complete</h4>
+        <p id="evalErrorMessage" class="text-secondary mb-4"></p>
+        <div class="d-flex justify-content-center flex-wrap gap-2">
+          <button id="retryEvalBtn" type="button" class="btn btn-iv-primary px-4">
+            <i class="bi bi-arrow-clockwise me-1"></i> Retry AI Evaluation
+          </button>
+          <a href="{{ url_for('pages.history_page') }}" class="btn btn-iv-outline">Go to Interview History</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/evaluation.js') }}"></script>
+{% endblock %}

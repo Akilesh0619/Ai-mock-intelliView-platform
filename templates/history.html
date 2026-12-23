@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Interview History – IntelliView AI{% endblock %}
+{% block page_heading %}Interview History{% endblock %}
+
+{% block content %}
+<div id="historyAlert" class="d-none"></div>
+
+<div class="iv-card p-4 mb-4">
+  <div class="row g-3 align-items-end">
+    <div class="col-md-4">
+      <label class="form-label small fw-semibold" for="filterRole">Filter by Job Role</label>
+      <select id="filterRole" class="form-select">
+        <option value="">All Roles</option>
+        {% for role in roles %}<option value="{{ role }}">{{ role }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-md-4">
+      <label class="form-label small fw-semibold" for="filterCategory">Filter by Category</label>
+      <select id="filterCategory" class="form-select">
+        <option value="">All Categories</option>
+        {% for cat in categories %}<option value="{{ cat }}">{{ cat }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-md-4">
+      <label class="form-label small fw-semibold" for="filterStatus">Filter by Status</label>
+      <select id="filterStatus" class="form-select">
+        <option value="">All Statuses</option>
+        <option value="evaluated">Evaluated</option>
+        <option value="completed">Awaiting Evaluation</option>
+        <option value="in_progress">In Progress</option>
+        <option value="exited">Exited Early</option>
+      </select>
+    </div>
+  </div>
+</div>
+
+<div class="iv-card p-4">
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead>
+        <tr class="text-secondary small">
+          <th>Date</th>
+          <th>Job Role</th>
+          <th>Category</th>
+          <th>Difficulty</th>
+          <th>Questions</th>
+          <th>Status</th>
+          <th>Total Score</th>
+          <th class="text-end">Action</th>
+        </tr>
+      </thead>
+      <tbody id="historyTableBody">
+        <tr><td colspan="8" class="text-center text-secondary py-4">Loading interview history...</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/history.js') }}"></script>
+{% endblock %}
