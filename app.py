@@ -1,12 +1,14 @@
 import os
 from pathlib import Path
+import sys
 from dotenv import load_dotenv
 from flask import Flask, jsonify, render_template, request
 from werkzeug.exceptions import RequestEntityTooLarge
 
-load_dotenv(Path(__file__).resolve().parent / ".env")
+BASE_DIR = Path(__file__).resolve().parent
+load_dotenv(BASE_DIR / ".env")
 
-from config import config_map
+from config import build_database_uri, build_upload_folder, config_map
 from extensions import db
 from routes.auth import auth_bp
 from routes.dashboard import dashboard_bp
@@ -18,11 +20,20 @@ from services.security import generate_csrf_token, get_current_user, verify_csrf
 
 
 def create_app(config_name: str | None = None) -> Flask:
-    load_dotenv(Path(__file__).resolve().parent / ".env")
-    app = Flask(__name__)
-    env_name = config_name or os.getenv("FLASK_ENV", "development")
+    if not os.getenv("VERCEL"):
+        load_dotenv(BASE_DIR / ".env")
+    app = Flask(
+        __name__,
+        template_folder=str(BASE_DIR / "templates"),
+        static_folder=str(BASE_DIR / "static"),
+    )
+    is_vercel_deploy = bool(os.getenv("VERCEL")) and os.getenv("VERCEL_ENV") != "development"
+    default_env = "production" if is_vercel_deploy else "development"
+    env_name = config_name or os.getenv("FLASK_ENV", default_env)
     app.config.from_object(config_map.get(env_name, config_map["development"]))
     if not app.config.get("TESTING"):
+        app.config["SQLALCHEMY_DATABASE_URI"] = build_database_uri()
+        app.config["UPLOAD_FOLDER"] = build_upload_folder()
         app.config["GEMINI_API_KEY"] = os.getenv("GEMINI_API_KEY", "").strip()
         app.config["GEMINI_MODEL"] = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite").strip()
         app.config["GEMINI_FALLBACK_MODELS"] = os.getenv(
@@ -77,6 +88,10 @@ def create_app(config_name: str | None = None) -> Flask:
     return app
 
 
+app = create_app() if "pytest" not in sys.modules else None
+
+
 if __name__ == "__main__":
-    app = create_app()
+    if app is None:
+        app = create_app()
     app.run(host="127.0.0.1", port=int(os.getenv("PORT", "5000")), debug=app.config.get("DEBUG", False))

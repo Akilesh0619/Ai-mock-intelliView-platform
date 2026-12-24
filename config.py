@@ -1,5 +1,6 @@
 import os
 from pathlib import Path
+import tempfile
 from urllib.parse import quote_plus
 from dotenv import load_dotenv
 
@@ -11,10 +12,18 @@ def build_database_uri() -> str:
     """Build SQLAlchemy database URI from environment variables."""
     explicit_url = os.getenv("DATABASE_URL", "").strip()
     if explicit_url:
+        if explicit_url.startswith("postgres://"):
+            explicit_url = explicit_url.replace("postgres://", "postgresql://", 1)
         return explicit_url
 
-    if os.getenv("USE_SQLITE", "false").lower() == "true":
-        db_path = BASE_DIR / "intelliview_dev.db"
+    use_sqlite = os.getenv("USE_SQLITE", "false").lower() == "true"
+    is_vercel_remote = bool(os.getenv("VERCEL")) and os.getenv("VERCEL_ENV") != "development"
+    mysql_host = os.getenv("MYSQL_HOST", "").strip()
+    no_external_mysql = mysql_host in ("", "127.0.0.1", "localhost")
+    if use_sqlite or (is_vercel_remote and no_external_mysql):
+        db_dir = Path(tempfile.gettempdir()) if os.getenv("VERCEL") else BASE_DIR
+        db_name = "intelliview.db" if os.getenv("VERCEL") else "intelliview_dev.db"
+        db_path = db_dir / db_name
         return f"sqlite:///{db_path.as_posix()}"
 
     user = os.getenv("MYSQL_USER", "root")
@@ -23,6 +32,13 @@ def build_database_uri() -> str:
     port = os.getenv("MYSQL_PORT", "3306")
     database = os.getenv("MYSQL_DATABASE", "intelliview_ai")
     return f"mysql+pymysql://{user}:{password}@{host}:{port}/{database}?charset=utf8mb4"
+
+
+def build_upload_folder() -> str:
+    """Use writable /tmp storage on Vercel serverless; local uploads folder otherwise."""
+    if os.getenv("VERCEL"):
+        return str(Path(tempfile.gettempdir()) / "intelliview_uploads")
+    return str(BASE_DIR / "uploads")
 
 
 class Config:
@@ -42,7 +58,7 @@ class Config:
     ).strip()
     GEMINI_TIMEOUT_SECONDS = int(os.getenv("GEMINI_TIMEOUT_SECONDS", "45"))
 
-    UPLOAD_FOLDER = str(BASE_DIR / "uploads")
+    UPLOAD_FOLDER = build_upload_folder()
     MAX_CONTENT_LENGTH = 5 * 1024 * 1024  # 5 MB
     ALLOWED_EXTENSIONS = {"pdf"}
 
