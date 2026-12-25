@@ -27,11 +27,35 @@
       </div>
       <div class="mb-3">
         <label class="form-label fw-semibold small" for="regPassword">Password</label>
-        <input type="password" class="form-control" id="regPassword" required minlength="8" placeholder="Min. 8 chars with letters &amp; numbers" />
+        <div class="position-relative">
+          <input type="password" class="form-control pe-5" id="regPassword" required minlength="8" placeholder="Min. 8 chars with letters &amp; numbers" />
+          <button
+            type="button"
+            id="toggleRegPassword"
+            class="iv-password-toggle"
+            aria-label="Show password"
+            aria-pressed="false"
+            title="Show password"
+          >
+            <i class="bi bi-eye" aria-hidden="true"></i>
+          </button>
+        </div>
       </div>
       <div class="mb-4">
         <label class="form-label fw-semibold small" for="regConfirmPassword">Confirm Password</label>
-        <input type="password" class="form-control" id="regConfirmPassword" required minlength="8" placeholder="Re-enter your password" />
+        <div class="position-relative">
+          <input type="password" class="form-control pe-5" id="regConfirmPassword" required minlength="8" placeholder="Re-enter your password" />
+          <button
+            type="button"
+            id="toggleRegConfirmPassword"
+            class="iv-password-toggle"
+            aria-label="Show password"
+            aria-pressed="false"
+            title="Show password"
+          >
+            <i class="bi bi-eye" aria-hidden="true"></i>
+          </button>
+        </div>
       </div>
       <button type="submit" id="registerBtn" class="btn btn-iv-primary w-100 py-2">
         Create Account

@@ -92,3 +92,18 @@ def test_login_page_includes_show_password_toggle(client):
     js_res = client.get("/static/js/auth.js")
     assert js_res.status_code == 200
     assert b"toggleLoginPassword" in js_res.data
+
+
+def test_register_page_includes_show_password_toggles(client):
+    res = client.get("/register")
+    assert res.status_code == 200
+    html = res.data.decode("utf-8")
+    assert 'id="regPassword"' in html
+    assert 'id="toggleRegPassword"' in html
+    assert 'id="regConfirmPassword"' in html
+    assert 'id="toggleRegConfirmPassword"' in html
+
+    js_res = client.get("/static/js/auth.js")
+    assert js_res.status_code == 200
+    assert b"toggleRegPassword" in js_res.data
+    assert b"toggleRegConfirmPassword" in js_res.data

@@ -20,6 +20,8 @@
   }
 
   initPasswordToggle("loginPassword", "toggleLoginPassword");
+  initPasswordToggle("regPassword", "toggleRegPassword");
+  initPasswordToggle("regConfirmPassword", "toggleRegConfirmPassword");
 
   const registerForm = document.getElementById("registerForm");
   if (registerForm) {
