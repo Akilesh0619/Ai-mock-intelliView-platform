@@ -1,6 +1,8 @@
 # IntelliView AI – Smart Mock Interview Platform
 
-IntelliView AI is a full-stack AI-powered mock interview platform built with **Flask**, **SQLAlchemy**, **MySQL**, **Google Gemini API**, **Bootstrap 5**, **Chart.js**, **PyPDF**, and the browser **Web Speech API**. It helps students, freshers, and job seekers prepare for technical, coding, HR, and behavioral interviews with structured evaluation and evidence-based skill gap analysis.
+**Live Website:** [https://ai-mock-intelli-view-platform-jxmh.vercel.app](https://ai-mock-intelli-view-platform-jxmh.vercel.app)
+
+IntelliView AI is a full-stack AI-powered mock interview platform built with **Flask**, **SQLAlchemy**, **MySQL / PostgreSQL**, **Google Gemini API**, **Bootstrap 5**, **Chart.js**, **PyPDF**, and the browser **Web Speech API**. It helps students, freshers, and job seekers prepare for technical, coding, HR, and behavioral interviews with structured evaluation and evidence-based skill gap analysis.
 
 ## Features
 
