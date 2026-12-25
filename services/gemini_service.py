@@ -179,7 +179,7 @@ def call_gemini_json(
     if api_key in PLACEHOLDER_KEYS:
         raise GeminiError(
             "missing_api_key",
-            "Google Gemini API key is not configured. Please set GEMINI_API_KEY in your .env file.",
+            "Google Gemini API key is not configured. Please set GEMINI_API_KEY in your environment variables (or .env file).",
             503,
         )
 

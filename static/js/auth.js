@@ -70,6 +70,11 @@
 
   const loginForm = document.getElementById("loginForm");
   if (loginForm) {
+    const loginParams = new URLSearchParams(window.location.search);
+    if (loginParams.get("expired") === "1") {
+      showAlert("loginAlert", "Your session expired or the server restarted. Please sign in again.", "warning");
+    }
+
     loginForm.addEventListener("submit", async function (e) {
       e.preventDefault();
       hideAlert("loginAlert");
@@ -87,9 +92,8 @@
           method: "POST",
           body: JSON.stringify({ email, password }),
         });
-        const params = new URLSearchParams(window.location.search);
-        const nextUrl = params.get("next");
-        window.location.href = nextUrl && nextUrl.startsWith("/") ? nextUrl : "/dashboard";
+        const nextUrl = loginParams.get("next");
+        window.location.href = nextUrl && nextUrl.startsWith("/") && !nextUrl.startsWith("//") ? nextUrl : "/dashboard";
       } catch (err) {
         showAlert("loginAlert", err.message);
         btn.disabled = false;

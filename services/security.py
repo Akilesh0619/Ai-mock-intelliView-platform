@@ -1,3 +1,4 @@
+import os
 import re
 import secrets
 import time
@@ -61,13 +62,16 @@ def get_current_user() -> User | None:
     if not user_id:
         g._cached_user = None
         g._cached_user_id = None
+        g._session_expired = False
         return None
     user = db.session.get(User, user_id)
     if user is None:
         session.pop("user_id", None)
         g._cached_user_id = None
+        g._session_expired = True
     else:
         g._cached_user_id = user.id
+        g._session_expired = False
     g._cached_user = user
     return user
 
@@ -114,6 +118,17 @@ def api_login_required(view):
     def wrapped(*args, **kwargs):
         user = get_current_user()
         if not user:
+            if getattr(g, "_session_expired", False):
+                is_ephemeral = bool(os.getenv("VERCEL")) and str(
+                    current_app.config.get("SQLALCHEMY_DATABASE_URI", "")
+                ).startswith("sqlite:///")
+                msg = (
+                    "Your temporary preview session expired because the server instance restarted. "
+                    "Please sign in again, or configure DATABASE_URL on Vercel for persistent accounts."
+                    if is_ephemeral
+                    else "Your session expired. Please log in again."
+                )
+                return jsonify({"error": msg, "code": "session_expired"}), 401
             return jsonify({"error": "Authentication required. Please log in."}), 401
         return view(*args, **kwargs)
 

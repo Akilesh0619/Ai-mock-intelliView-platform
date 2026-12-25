@@ -2,12 +2,14 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+from sqlalchemy import create_engine
 from app import create_app
 from config import build_database_uri, build_upload_folder
 
 
 def test_vercel_uses_tmp_sqlite_and_upload_folder_when_no_external_db(monkeypatch):
     monkeypatch.delenv("DATABASE_URL", raising=False)
+    monkeypatch.delenv("POSTGRES_URL", raising=False)
     monkeypatch.delenv("USE_SQLITE", raising=False)
     monkeypatch.setenv("VERCEL", "1")
     monkeypatch.setenv("VERCEL_ENV", "production")
@@ -21,13 +23,21 @@ def test_vercel_uses_tmp_sqlite_and_upload_folder_when_no_external_db(monkeypatc
     assert Path(upload_dir) == Path(tempfile.gettempdir()) / "intelliview_uploads"
 
 
-def test_database_url_normalizes_postgres_scheme(monkeypatch):
-    monkeypatch.setenv("DATABASE_URL", "postgres://user:pass@db.example.com:5432/appdb")
-    assert build_database_uri() == "postgresql://user:pass@db.example.com:5432/appdb"
+def test_database_url_and_postgres_url_normalize_scheme(monkeypatch):
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    monkeypatch.setenv("POSTGRES_URL", "postgres://user:pass@db.example.com:5432/appdb?sslmode=require")
+    uri = build_database_uri()
+    assert uri == "postgresql://user:pass@db.example.com:5432/appdb?sslmode=require"
+    engine = create_engine(uri)
+    assert engine.dialect.name == "postgresql"
+
+    monkeypatch.setenv("DATABASE_URL", "postgres://u2:p2@db2.example.com:5432/appdb")
+    assert build_database_uri() == "postgresql://u2:p2@db2.example.com:5432/appdb"
 
 
 def test_vercel_create_app_boots_with_absolute_folders_and_production_mode(monkeypatch):
     monkeypatch.delenv("DATABASE_URL", raising=False)
+    monkeypatch.delenv("POSTGRES_URL", raising=False)
     monkeypatch.delenv("USE_SQLITE", raising=False)
     monkeypatch.delenv("FLASK_ENV", raising=False)
     monkeypatch.setenv("VERCEL", "1")
@@ -41,6 +51,27 @@ def test_vercel_create_app_boots_with_absolute_folders_and_production_mode(monke
 
     res = vercel_app.test_client().get("/")
     assert res.status_code == 200
+
+
+def test_stale_session_user_returns_session_expired_code(client, monkeypatch):
+    monkeypatch.setenv("VERCEL", "1")
+    with client.session_transaction() as sess:
+        sess["user_id"] = 999999
+
+    res = client.post(
+        "/api/interview/create",
+        json={
+            "job_role": "Python Developer",
+            "interview_type": "Technical Interview",
+            "difficulty": "Intermediate",
+            "interview_mode": "Voice-Based Interview",
+            "total_questions": 5,
+        },
+    )
+    assert res.status_code == 401
+    payload = res.get_json()
+    assert payload["code"] == "session_expired"
+    assert "DATABASE_URL" in payload["error"]
 
 
 def test_app_module_exports_wsgi_app_outside_pytest():

@@ -31,6 +31,13 @@
     }
 
     if (!response.ok) {
+      if (
+        response.status === 401 &&
+        !["/", "/login", "/register", "/forgot-password"].includes(window.location.pathname)
+      ) {
+        const nextPath = encodeURIComponent(window.location.pathname + window.location.search);
+        window.location.href = `/login?next=${nextPath}&expired=1`;
+      }
       const err = new Error(data.error || `Request failed (${response.status})`);
       err.status = response.status;
       err.payload = data;

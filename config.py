@@ -10,11 +10,12 @@ load_dotenv(BASE_DIR / ".env")
 
 def build_database_uri() -> str:
     """Build SQLAlchemy database URI from environment variables."""
-    explicit_url = os.getenv("DATABASE_URL", "").strip()
-    if explicit_url:
-        if explicit_url.startswith("postgres://"):
-            explicit_url = explicit_url.replace("postgres://", "postgresql://", 1)
-        return explicit_url
+    for env_key in ("DATABASE_URL", "POSTGRES_URL"):
+        explicit_url = os.getenv(env_key, "").strip()
+        if explicit_url:
+            if explicit_url.startswith("postgres://"):
+                explicit_url = explicit_url.replace("postgres://", "postgresql://", 1)
+            return explicit_url
 
     use_sqlite = os.getenv("USE_SQLITE", "false").lower() == "true"
     is_vercel_remote = bool(os.getenv("VERCEL")) and os.getenv("VERCEL_ENV") != "development"
